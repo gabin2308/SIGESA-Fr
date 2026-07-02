@@ -1,0 +1,36 @@
+# Fichier de commandes cURL pour l'API SIGESACAM-Fr
+
+# 1. AUTHENTIFICATION (Login)
+# Cette commande permet d'obtenir les cookies d'authentification (access_token_cookie et csrf_access_token).
+# Le fichier 'cookies.txt' sera généré automatiquement.
+curl -X POST http://127.0.0.1:5000/api/login \
+     -H "Content-Type: application/json" \
+     -d '{"email": "admin@sigesacam.fr", "password": "Password123!"}' \
+     -c cookies.txt
+
+# 2. ACCÈS AUX ROUTES PROTÉGÉES (Profil Admin)
+# Pour accéder aux routes, il faut envoyer le cookie enregistré ET le jeton CSRF.
+# Remplacez le X-CSRF-TOKEN par la valeur contenue dans le fichier 'cookies.txt'.
+# (Vous pouvez extraire la valeur en ouvrant 'cookies.txt' avec un éditeur de texte).
+curl -X GET http://127.0.0.1:5000/api/profile \
+     -b cookies.txt \
+     -H "X-CSRF-TOKEN: <VOTRE_CSRF_TOKEN_ICI>"
+
+# --- EXPLICATIONS ---
+
+# -c cookies.txt : 
+#   Enregistre les cookies envoyés par le serveur dans un fichier texte. 
+#   Flask-JWT-Extended utilise deux cookies : le token d'accès et le token CSRF.
+
+# -b cookies.txt : 
+#   Lit le fichier cookies.txt et renvoie ces cookies au serveur lors de la requête suivante.
+#   C'est ainsi que le serveur sait qui vous êtes.
+
+# -H "X-CSRF-TOKEN: ..." : 
+#   C'est une sécurité obligatoire pour les API utilisant des cookies. 
+#   Sans cet en-tête, le serveur rejette la requête pour prévenir les attaques CSRF.
+
+# Si vous automatisez cela, vous pouvez récupérer le token CSRF dynamiquement avec un outil 
+# comme 'grep' ou 'awk' sur Linux :
+# CSRF_TOKEN=$(grep csrf_access_token cookies.txt | awk '{print $7}')
+# curl -H "X-CSRF-TOKEN: $CSRF_TOKEN" -b cookies.txt http://127.0.0.1:5000/api/profile

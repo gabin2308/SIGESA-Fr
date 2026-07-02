@@ -1,7 +1,7 @@
 import os
 import glob
 import importlib
-from flask import current_app
+from flask import app, current_app
 
 def register_all(app, url_prefix="/api"):
     folder = os.path.dirname(__file__)
@@ -24,6 +24,6 @@ def register_all(app, url_prefix="/api"):
                 
                 # Enregistrement du blueprint récupéré depuis l'instance
                 name   = instance.blueprint.name
-                prefix = f"{url_prefix}/{name}"
+                prefix = url_prefix
                 app.register_blueprint(instance.blueprint, url_prefix=prefix)
                 print(f"[OK] Blueprint '{name}' enregistré sur {prefix}")
