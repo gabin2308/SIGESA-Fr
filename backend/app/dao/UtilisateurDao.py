@@ -5,8 +5,12 @@ from app.dao.UtilisateurDAOInterface import UtilisateurDAOInterface
 
 class UtilisateurDaoSQLite(UtilisateurDAOInterface):
     def __init__(self, db=None):
-        self.db = db or get_db()
+        self._db_override = db
 
+    @property
+    def db(self):
+        """Récupère la connexion à chaque appel pour éviter d'utiliser une connexion fermée."""
+        return self._db_override or get_db()
     # ------------------------------------------------------------------
     # CREATE
     # ------------------------------------------------------------------
@@ -48,7 +52,12 @@ class UtilisateurDaoSQLite(UtilisateurDAOInterface):
         cursor = self.db.cursor()
         cursor.execute("SELECT * FROM utilisateurs WHERE email = ?", (email,))
         row = cursor.fetchone()
-        return Utilisateur(dict(row)) if row else None
+        
+        if row:
+            data = dict(row)
+            print(f"DEBUG SQL: {data}") # Affiche ceci dans ton terminal Flask
+            return Utilisateur(data)
+        return None
 
     def get_all_utilisateurs(self, role=None, actif=None):
         query = "SELECT * FROM utilisateurs WHERE 1=1"

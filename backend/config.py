@@ -1,23 +1,28 @@
 import os
+from dotenv import load_dotenv
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+basedir = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(basedir, '../.env'))
 
 class Config:
-    # Chemin absolu → évite les surprises selon d'où tu lances l'app (racine, tests, etc.)
-    DATABASE = os.path.join(BASE_DIR, "app", "database", "database.db")
-    DEBUG = False
-    SECRET_KEY = os.environ.get("SECRET_KEY", "change-moi-en-prod")
-
+    DATABASE = os.getenv("DATABASE", os.path.join(basedir, "app", "database", "database.db"))
+    DEBUG = os.getenv("DEBUG", "False") == "true"
+    
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
 
 class DevConfig(Config):
-    DEBUG = False
-
+    DEBUG = False # Plus pratique pour le développement
 
 class ProdConfig(Config):
     DEBUG = False
-    SECRET_KEY = os.environ.get("SECRET_KEY")  # obligatoire en prod, pas de fallback
-
+    @property
+    def SECRET_KEY(self):
+        val = os.environ.get("SECRET_KEY")
+        if not val:
+            raise ValueError("SECRET_KEY doit être défini en production !")
+        return val
 
 class TestConfig(Config):
     DEBUG = False
-    DATABASE = ":memory:"  # ou un fichier temporaire pour les tests
+    DATABASE = ":memory:"

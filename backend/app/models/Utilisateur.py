@@ -29,7 +29,13 @@ class Utilisateur:
             "identifiant": self.identifiant,
             "email": self.email,
             "role": self.role,
-            "actif": bool(self.actif),
-            "date_creation": self.date_creation,
-            "derniere_connexion": self.derniere_connexion
+            "actif": bool(self.actif)
+        }
+    
+    def to_public_dict(self):
+        return {
+            "id": self.id,
+            "email": self.email,
+            "role": self.role
+            # Ne pas inclure le mot de passe hashé, ni les clés internes de la DB
         }
